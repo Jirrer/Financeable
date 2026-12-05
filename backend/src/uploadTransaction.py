@@ -2,11 +2,11 @@ from dotenv import load_dotenv
 from datetime import date
 from enum import Enum, auto
 
-import src.exceptions as exceptions
+import backend.src.exceptions as exceptions
 
-from src.NormalizeData import isValidDate
-from src.getTransactions import TransactionType, PurchaseType, IncomeType, TransferType
-from models import db, Purchase, Transfer, Income, User
+from backend.src.NormalizeData import isValidDate
+from backend.src.getTransactions import TransactionType, PurchaseType, IncomeType, TransferType
+from backend.models import db, Purchase, Transfer, Income, User
 
 load_dotenv()
 
@@ -51,7 +51,7 @@ def validateData_json(data):
         for key in transaction.keys():
             if key not in databse_columns: raise exceptions.BadUploadData
 
-        if type(transaction['value']) is not float:
+        if not isinstance(transaction['value'], (int, float)):        
             raise exceptions.BadUploadData
 
         if not isValidDate(transaction['date']):
@@ -67,7 +67,7 @@ def validateData_json(data):
 
             case TransactionType.Purchase.value:
                 if not any(transaction['category'] == c.value for c in PurchaseType):
-                    raise exceptions.BadUploadData
+                    raise exceptions.UnknownPurchaseCategory(transaction['category'])
 
             case TransactionType.Transfer.value:
                 if not any(transaction['category'] == c.value for c in TransferType):

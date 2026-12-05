@@ -8,9 +8,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 
-import src.NormalizeData as NormalizeData
-import src.exceptions as exceptions
-from models import TESTING_MODEL
+import backend.src.NormalizeData as NormalizeData
+import backend.src.exceptions as exceptions
+from backend.models import TESTING_MODEL
 
 class ClassifierType(Enum):
     Transaction = auto()
@@ -27,6 +27,10 @@ class PurchaseType(Enum):
     Misc = 'misc'
     Food_Drink = 'food_drink'
     Gas = 'gas'
+    Subscription = 'subscription'
+    Shopping = 'shopping'
+    Rent = 'rent'
+    Loan = 'loan'
 
 class IncomeType(Enum):
     Payroll = 'payroll'
@@ -128,12 +132,25 @@ def pullTransactions(file: FileStorage) -> list[Transaction]:
     firstRow = next(reader)
 
     for index in range(len(firstRow)):
-        if firstRow[index].lower() in dateExamples: dateIndex = index
-        elif firstRow[index].lower() in descriptionExamples: descriptionIndex = index
-        elif firstRow[index].lower() in amountExamples: amountIndex = index 
+        if firstRow[index].lower().replace(' ','') in dateExamples: dateIndex = index
+        elif firstRow[index].lower().replace(' ','') in descriptionExamples: descriptionIndex = index
+        elif firstRow[index].lower().replace(' ','') in amountExamples: amountIndex = index 
 
-    if dateIndex == -1 or descriptionIndex == -1 or amountIndex == -1:
-        raise exceptions.MissingHeader
+    missingHeaders = []
+
+    if dateIndex == -1:
+        missingHeaders.append("Date")
+            
+    if descriptionIndex == -1:
+        missingHeaders.append("Description")
+    
+    if amountIndex == -1:
+        missingHeaders.append("Amount")
+
+        print(missingHeaders)
+    
+    if len(missingHeaders):
+        raise exceptions.MissingHeader(missingHeaders)
 
     transactions = []
 
