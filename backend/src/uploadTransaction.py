@@ -2,11 +2,11 @@ from dotenv import load_dotenv
 from datetime import date
 from enum import Enum, auto
 
-import src.exceptions as exceptions
+import backend.src.exceptions as exceptions
 
-from src.NormalizeData import isValidDate
-from src.getTransactions import TransactionType, PurchaseType, IncomeType, TransferType
-from models import db, Purchase, Transfer, Income, User
+from backend.src.NormalizeData import isValidDate
+from backend.src.getTransactions import TransactionType, PurchaseType, IncomeType, TransferType
+from backend.models import db, Purchase, Transfer, Income, User
 
 load_dotenv()
 

@@ -8,9 +8,9 @@ from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 
-import src.NormalizeData as NormalizeData
-import src.exceptions as exceptions
-from models import TESTING_MODEL
+import backend.src.NormalizeData as NormalizeData
+import backend.src.exceptions as exceptions
+from backend.models import TESTING_MODEL
 
 class ClassifierType(Enum):
     Transaction = auto()

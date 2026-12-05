@@ -4,9 +4,9 @@ from enum import Enum
 from dotenv import load_dotenv
 from sqlalchemy import extract
 
-import src.exceptions as exceptions
+import backend.src.exceptions as exceptions
 
-from models import db, Purchase, Transfer, Income
+from backend.models import db, Purchase, Transfer, Income
 
 load_dotenv()
 

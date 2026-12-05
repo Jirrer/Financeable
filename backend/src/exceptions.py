@@ -7,3 +7,4 @@ class MissingHeader(Exception): pass
 class NullReturnType(Exception): pass
 class BadReturnType(Exception): pass
 class BadUploadData(Exception): pass
+class BadDatabasePath(Exception): pass

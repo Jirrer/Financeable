@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 from sqlalchemy import text, union_all, select, literal
 
-from models import *
+from backend.models import *
 
 load_dotenv()
 

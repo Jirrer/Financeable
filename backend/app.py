@@ -8,17 +8,17 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
 from flask_bcrypt import Bcrypt
-import src.exceptions as exceptions
+import backend.src.exceptions as exceptions
 
 try:
-    from .models import db, User
+    from backend.models import db, User
 except ImportError:
-    from models import db, User
+    from backend.models import db, User
 
-import src.getTransactions as getTransactions
-import src.uploadTransaction as uploadTransaction
-import src.pullReport as pullReport
-import src.getUserData as getUserData
+import backend.src.getTransactions as getTransactions
+import backend.src.uploadTransaction as uploadTransaction
+import backend.src.pullReport as pullReport
+import backend.src.getUserData as getUserData
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
@@ -34,12 +34,13 @@ else:
     app.config["SESSION_COOKIE_DOMAIN"] = "financeable.cc"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
 
-database_location = os.getenv("DATABASE_LOCATION")
+database_location = 'database.db'
 
 if database_location:
     app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{Path(database_location).resolve().as_posix()}"
+
 else:
-    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL", "sqlite:///financeable.db")
+    raise exceptions.BadDatabasePath
 
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
