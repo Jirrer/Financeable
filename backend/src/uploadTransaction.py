@@ -51,7 +51,7 @@ def validateData_json(data):
         for key in transaction.keys():
             if key not in databse_columns: raise exceptions.BadUploadData
 
-        if type(transaction['value']) is not float:
+        if not isinstance(transaction['value'], (int, float)):        
             raise exceptions.BadUploadData
 
         if not isValidDate(transaction['date']):

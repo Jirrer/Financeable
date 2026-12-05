@@ -237,6 +237,8 @@ def get_report():
 
     user = _user_payload(current_user)
 
+    print(user)
+
     try:
         if 'date_start' not in data:
             raise exceptions.NullDateInput
