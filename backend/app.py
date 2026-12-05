@@ -194,8 +194,8 @@ def get_transations():
 
         return jsonify({"Status": "Success", "transactions": output}), 200
 
-    except exceptions.MissingHeader:
-        return jsonify({"Status": "fail", "message": "CSV file is missing valid headers"}), 400
+    # except exceptions.MissingHeader:
+    #     return jsonify({"Status": "fail", "message": "CSV file is missing valid headers"}), 400
     
     except exceptions.BadDateInput:
         return jsonify({"Status": "fail", "message": "CSV file has a bad date input"}), 400

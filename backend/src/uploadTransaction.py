@@ -67,7 +67,7 @@ def validateData_json(data):
 
             case TransactionType.Purchase.value:
                 if not any(transaction['category'] == c.value for c in PurchaseType):
-                    raise exceptions.BadUploadData
+                    raise exceptions.UnknownPurchaseCategory(transaction['category'])
 
             case TransactionType.Transfer.value:
                 if not any(transaction['category'] == c.value for c in TransferType):
