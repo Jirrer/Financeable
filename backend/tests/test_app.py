@@ -1,5 +1,5 @@
-import io
-import pytest
+import io, pytest
+import src.exceptions as exceptions
 
 def test_register_login_logout(client):
     register = client.post(
@@ -52,9 +52,8 @@ def test_create_report(client, mock_valid_csv_file, mock_no_header_csv_file):
     }
     data["report"] = (file.stream, file.filename)
 
-    missing_header_response = client.post("/create-report", data=data, content_type="multipart/form-data")
-
-    assert missing_header_response.status_code == 400
+    with pytest.raises(exceptions.MissingHeader):
+        missing_header_response = client.post("/create-report", data=data, content_type="multipart/form-data")
 
 def test_upload_report(client, mock_valid_user):
     client.post(

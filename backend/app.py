@@ -8,17 +8,17 @@ from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from flask_login import LoginManager, current_user, login_required, login_user, logout_user
 from flask_bcrypt import Bcrypt
-import backend.src.exceptions as exceptions
+import src.exceptions as exceptions
 
 try:
-    from backend.models import db, User
+    from models import db, User
 except ImportError:
-    from backend.models import db, User
+    from models import db, User
 
-import backend.src.getTransactions as getTransactions
-import backend.src.uploadTransaction as uploadTransaction
-import backend.src.pullReport as pullReport
-import backend.src.getUserData as getUserData
+import src.getTransactions as getTransactions
+import src.uploadTransaction as uploadTransaction
+import src.pullReport as pullReport
+import src.getUserData as getUserData
 
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
@@ -34,7 +34,7 @@ else:
     app.config["SESSION_COOKIE_DOMAIN"] = "financeable.cc"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
 
-database_location = 'database.db'
+database_location = os.environ.get("DATABASE_LOCATION")
 
 if database_location:
     app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{Path(database_location).resolve().as_posix()}"
