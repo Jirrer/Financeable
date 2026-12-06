@@ -8,36 +8,11 @@ from sklearn.pipeline import Pipeline
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.svm import LinearSVC
 
-import backend.src.NormalizeData as NormalizeData
-import backend.src.exceptions as exceptions
-from backend.models import TESTING_MODEL
+import src.NormalizeData as NormalizeData
+import src.exceptions as exceptions
+from models import TESTING_MODEL
 
-class ClassifierType(Enum):
-    Transaction = auto()
-    Income = auto()
-    Purchase = auto()
-
-class TransactionType(Enum):
-    Income = 'income'
-    Purchase = 'purchase'
-    Transfer = 'transfer'
-    Undefined = 'Undefined'
-
-class PurchaseType(Enum):
-    Misc = 'misc'
-    Food_Drink = 'food_drink'
-    Gas = 'gas'
-    Subscription = 'subscription'
-    Shopping = 'shopping'
-    Rent = 'rent'
-    Loan = 'loan'
-
-class IncomeType(Enum):
-    Payroll = 'payroll'
-    Passive = 'passive'
-
-class TransferType(Enum):
-    Transfer = 'transfer'
+from src.Entities import *
  
 class Transaction:
     def __init__(self, transactionValue: float, tranasctionDate, transactionInfo):
@@ -168,29 +143,29 @@ def groupTransactions(transactions: list[Transaction]) -> list[Transaction]:
     for t in transactions:
         t.group = Transaction_Model.predict([t.info])[0]
 
-        match t.group:
-            case TransactionType.Income.value: t.value = abs(t.value)
-            case TransactionType.Purchase.value: t.value = -abs(t.value)
-            case TransactionType.Transfer.value: continue
-            case TransactionType.Undefined.value: raise exceptions.BadTransactionType 
+        match t.group.upper():
+            case TransactionType.INCOME.name: t.value = abs(t.value)
+            case TransactionType.PURCHASE.name: t.value = -abs(t.value)
+            case TransactionType.TRANSFER.name: continue
+            case TransactionType.UNDEFINED.name: raise exceptions.BadTransactionType 
 
     return transactions
 
 def categorizeTransactions(transactions: list[Transaction]) -> list[Transaction]:
     for t in transactions:
-        match (t.group):
-            case TransactionType.Income.value: 
+        match t.group.upper():
+            case TransactionType.INCOME.name: 
                 t.category = Income_Model.predict([t.info])[0]
                 
-            case TransactionType.Purchase.value: 
+            case TransactionType.PURCHASE.name: 
                 t.info = NormalizeData.normalizePurchase(t.info)
                 t.category = Purchase_Model.predict([t.info])[0]
 
-            case TransactionType.Transfer.value: 
-                t.category = TransferType.Transfer.value
+            case TransactionType.TRANSFER.name: 
+                t.category = TransferType.TRANSFER.name
 
             case _: 
-                t.category = TransactionType.Undefined.value
+                t.category = TransactionType.UNDEFINED.name
 
     return transactions    
 

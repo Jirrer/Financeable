@@ -2,11 +2,12 @@ from dotenv import load_dotenv
 from datetime import date
 from enum import Enum, auto
 
-import backend.src.exceptions as exceptions
+import src.exceptions as exceptions
 
-from backend.src.NormalizeData import isValidDate
-from backend.src.getTransactions import TransactionType, PurchaseType, IncomeType, TransferType
-from backend.models import db, Purchase, Transfer, Income, User
+from src.NormalizeData import isValidDate
+from models import db, Purchase, Transfer, Income, User
+
+from src.Entities import *
 
 load_dotenv()
 
@@ -60,17 +61,17 @@ def validateData_json(data):
         if type(transaction['info']) is not str:
             raise exceptions.BadUploadData
 
-        match (transaction['group']):
-            case TransactionType.Income.value:
-                if not any(transaction['category'] == c.value for c in IncomeType):
+        match transaction['group'].upper():
+            case TransactionType.INCOME.name:
+                if not any(transaction['category'].upper() == c.name for c in IncomeType):
                     raise exceptions.BadUploadData
 
-            case TransactionType.Purchase.value:
-                if not any(transaction['category'] == c.value for c in PurchaseType):
+            case TransactionType.PURCHASE.name:
+                if not any(transaction['category'].upper() == c.name for c in PurchaseType):
                     raise exceptions.UnknownPurchaseCategory(transaction['category'])
 
-            case TransactionType.Transfer.value:
-                if not any(transaction['category'] == c.value for c in TransferType):
+            case TransactionType.TRANSFER.name:
+                if not any(transaction['category'].upper() == c.name for c in TransferType):
                     raise exceptions.BadUploadData
             case _:
                 raise exceptions.BadUploadData 
