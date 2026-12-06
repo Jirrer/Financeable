@@ -34,7 +34,7 @@ else:
     app.config["SESSION_COOKIE_DOMAIN"] = "financeable.cc"
     app.config["SESSION_COOKIE_HTTPONLY"] = True
 
-database_location = 'database.db'
+database_location = os.environ.get("DATABASE_LOCATION")
 
 if database_location:
     app.config["SQLALCHEMY_DATABASE_URI"] = f"sqlite:///{Path(database_location).resolve().as_posix()}"
