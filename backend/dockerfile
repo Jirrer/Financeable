@@ -1,0 +1,21 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt gunicorn
+
+# Non-root user, plus a data dir it owns for the SQLite file
+RUN useradd --create-home appuser \
+ && mkdir /data && chown appuser:appuser /data
+
+COPY --chown=appuser:appuser . .
+USER appuser
+
+ENV DATABASE_LOCATION=/data/app.db
+EXPOSE 8000
+
+CMD ["gunicorn", "-b", "0.0.0.0:8000", "-w", "1", "--threads", "4", "--access-logfile", "-", "app:app"]
