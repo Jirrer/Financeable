@@ -23,7 +23,13 @@ import src.getUserData as getUserData
 load_dotenv(os.path.join(os.path.dirname(__file__), '.env'))
 
 app = Flask(__name__)
+
+from werkzeug.middleware.proxy_fix import ProxyFix
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
 app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "dev-secret-key")
+if os.getenv("ENVIRONMENT_TYPE") != "DEV" and app.config["SECRET_KEY"] == "dev-secret-key":
+    raise RuntimeError("SECRET_KEY must be set outside DEV")
 
 if os.getenv('ENVIRONMENT_TYPE') == 'DEV':
     app.config["SESSION_COOKIE_SECURE"] = False   
